@@ -1,10 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <title>Java 小考</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/css/bootstrap.min.css}">
 </head>
-<body>
-$END$
+<body class="container py-4">
+<h1 class="mb-4">Java 小考（5 題）</h1>
+<form th:action="@{/submit}" method="post">
+    <div th:each="q, qi : ${questions}" class="mb-4">
+        <h5 th:text="|${qi.index + 1}. ${q.text}|"></h5>
+        <div th:each="opt : ${q.options}" class="form-check">
+            <input class="form-check-input" type="radio"
+                   th:name="|q_${q.id}|"
+                   th:value="${opt.id}"
+                   required>
+            <label class="form-check-label" th:text="${opt.label + '. ' + opt.text}"></label>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">送出</button>
+</form>
+
+<div class="alert alert-success mt-4" th:if="${score != null}">
+    <h4 th:text="|你的得分：${score}/5|"> </h4>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.2/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

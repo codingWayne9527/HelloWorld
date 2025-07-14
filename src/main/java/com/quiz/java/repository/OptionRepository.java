@@ -1,2 +1,7 @@
-package com.quiz.java.repository;public interface OptionRepository {
+package com.quiz.java.repository;
+
+import com.quiz.java.entity.Option;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface OptionRepository extends JpaRepository<Option, Long> {
 }
