@@ -29,5 +29,8 @@ stages:
     - checkout: self
     - script: mvn -B clean package
       displayName: Maven Package
-    - publish: $(System.DefaultWorkingDirectory)/target/*.jar
+    - script: |
+        cp target/*.jar $(Pipeline.Workspace)/drop/
+      displayName: Copy jar to host
+    - publish: $(Pipeline.Workspace)/drop
       artifact: drop
