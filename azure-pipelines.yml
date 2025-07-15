@@ -7,17 +7,18 @@ parameters:
   default: 'wayne harbor'
 - name: agentPool
   default: 'Default'
-- name: repoName             # Docker Repo 名稱
+- name: repoName
   default: 'HelloWorld'
 
 stages:
-# --- 單一階段：Build Jar + Build Image + Push to Harbor ---------------------
 - stage: Build_And_Push
   displayName: Build and Push to Harbor
   jobs:
-  - job: BuildAndPush
-    pool: 
-      name: ${{ parameters.agentPool }} 
+  # Step 1: 在 container 中 Build Jar
+  - job: BuildJar
+    displayName: Build JAR inside Container
+    pool:
+      name: ${{ parameters.agentPool }}
     container:
       image: ${{ parameters.builderImage }}
       endpoint: ${{ parameters.pullEndpoint }}
@@ -25,9 +26,24 @@ stages:
     - checkout: self
     - script: mvn -B clean package
       displayName: Maven Package
+    - script: |
+        mkdir -p $(Pipeline.Workspace)/drop
+        cp target/*.jar $(Pipeline.Workspace)/drop/
+      displayName: Copy JAR to Pipeline Workspace
+    - publish: $(Pipeline.Workspace)/drop
+      artifact: drop
 
-    - script: cp target/*.jar .
-      displayName: Copy JAR to working directory
+  # Step 2: 回到 Agent 上 Build Image + Push
+  - job: BuildAndPushImage
+    displayName: Docker Build and Push on Agent
+    dependsOn: BuildJar
+    pool:
+      name: ${{ parameters.agentPool }}
+    steps:
+    - download: current
+      artifact: drop
+    - script: cp $(Pipeline.Workspace)/drop/*.jar .
+      displayName: Move JAR to Working Dir
 
     - task: Docker@2
       displayName: Docker Build and Push
