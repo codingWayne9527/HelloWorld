@@ -11,10 +11,10 @@ parameters:
   default: 'HelloWorld'
 
 stages:
-# --- Stage 1: Build JAR ------------------------------------------------------
-- stage: Build
+# --- Stage 1: Container Build Artifact ------------------------------------------------------
+- stage: Container Build Artifact
   jobs:
-  - job: BuildJar
+  - job: BuildArtifact
     pool: 
      name: ${{ parameters.agentPool }} 
     container:            # 在乾淨的 Maven Image 裡編譯
@@ -32,8 +32,8 @@ stages:
       artifact: drop
 
 # --- Stage 2: Build & Push Image --------------------------------------------
-- stage: Image
-  dependsOn: Build
+- stage: Build Container Imgae & Push to Harbor
+  dependsOn: Container Build Artifact
   jobs:
   - job: BuildAndPush
     pool: 
