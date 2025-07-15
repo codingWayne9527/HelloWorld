@@ -12,7 +12,7 @@ parameters:
 
 stages:
 # --- Stage 1: Container Build Artifact ------------------------------------------------------
-- stage: Container Build Artifact
+- stage: Container_Build_Artifact
   jobs:
   - job: BuildArtifact
     pool: 
@@ -32,8 +32,8 @@ stages:
       artifact: drop
 
 # --- Stage 2: Build & Push Image --------------------------------------------
-- stage: Build Container Imgae & Push to Harbor
-  dependsOn: Container Build Artifact
+- stage: Build_Container_Image_and_Push_to_Harbor
+  dependsOn: Container_Build_Artifact
   jobs:
   - job: BuildAndPush
     pool: 
