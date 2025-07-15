@@ -11,44 +11,31 @@ parameters:
   default: 'HelloWorld'
 
 stages:
-# --- Stage 1: Container Build Artifact ------------------------------------------------------
-- stage: Container_Build_Artifact
+# --- 單一階段：Build Jar + Build Image + Push to Harbor ---------------------
+- stage: Build_And_Push
+  displayName: Build and Push to Harbor
   jobs:
-  - job: BuildArtifact
+  - job: BuildAndPush
     pool: 
-     name: ${{ parameters.agentPool }} 
-    container:            # 在乾淨的 Maven Image 裡編譯
+      name: ${{ parameters.agentPool }} 
+    container:
       image: ${{ parameters.builderImage }}
       endpoint: ${{ parameters.pullEndpoint }}
     steps:
     - checkout: self
     - script: mvn -B clean package
       displayName: Maven Package
-    - script: |
-        mkdir -p $(Pipeline.Workspace)/drop
-        cp target/*.jar $(Pipeline.Workspace)/drop/
-      displayName: Copy JAR to Host
-    - publish: $(Pipeline.Workspace)/drop
-      artifact: drop
 
-# --- Stage 2: Build & Push Image --------------------------------------------
-- stage: Build_Container_Image_and_Push_to_Harbor
-  dependsOn: Container_Build_Artifact
-  jobs:
-  - job: BuildAndPush
-    pool: 
-      name: ${{ parameters.agentPool }}
-    steps:
-    - download: current        # 把 Jar 取回工作目錄
-      artifact: drop  
-    - script: cp $(Pipeline.Workspace)/drop/*.jar ./
+    - script: cp target/*.jar .
       displayName: Copy JAR to working directory
-    - task: Docker@2           # 登入 + build + push
+
+    - task: Docker@2
+      displayName: Docker Build and Push
       inputs:
         containerRegistry: ${{ parameters.pullEndpoint }}
         repository: containers/${{ parameters.repoName }}
         command: buildAndPush
         Dockerfile: '**/Dockerfile'
-        buildContext: '.'      # 內含 Jar + Dockerfile
+        buildContext: '.'
         tags: |
           $(Build.BuildNumber)
