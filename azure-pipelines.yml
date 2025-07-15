@@ -1,41 +1,49 @@
-trigger:
-- none
+trigger: none
 
 parameters:
 - name: builderImage
-  displayName: Builder Image
-  type: string
   default: 'harbor.wayne.com/apps/maven-builder-21:202507'
 - name: pullEndpoint
-  displayName: Harbor Service Connection 名稱
-  type: string
   default: 'wayne harbor'
 - name: agentPool
-  displayName: agent pool
-  type: string
   default: 'Default'
+- name: repoName             # Docker Repo 名稱
+  default: 'HelloWorld'
 
 stages:
+# --- Stage 1: Build JAR ------------------------------------------------------
 - stage: Build
-  displayName: Container Build Image
   jobs:
   - job: BuildJar
-    displayName: Build and Publish JAR
-    pool:
-      name: ${{ parameters.agentPool }}
-    container:
+    pool: 
+     name: ${{ parameters.agentPool }} 
+    container:            # 在乾淨的 Maven Image 裡編譯
       image: ${{ parameters.builderImage }}
       endpoint: ${{ parameters.pullEndpoint }}
     steps:
     - checkout: self
-
     - script: mvn -B clean package
       displayName: Maven Package
+    - publish: $(System.DefaultWorkingDirectory)/target/*.jar
+      artifact: jar
 
-    - script: |
-        mkdir -p $(Pipeline.Workspace)/drop
-        cp target/*.jar $(Pipeline.Workspace)/drop/
-      displayName: Copy JAR to Host
+# --- Stage 2: Build & Push Image --------------------------------------------
+- stage: Image
+  dependsOn: Build
+  jobs:
+  - job: BuildAndPush
+    pool: 
+      name: ${{ parameters.agentPool }}
+    steps:
+    - download: current        # 把 Jar 取回工作目錄
+      artifact: jar
 
-    - publish: $(Pipeline.Workspace)/drop
-      artifact: drop
+    - task: Docker@2           # 登入 + build + push
+      inputs:
+        containerRegistry: ${{ parameters.pullEndpoint }}
+        repository: containers/${{ parameters.repoName }}
+        command: buildAndPush
+        Dockerfile: '**/Dockerfile'
+        buildContext: '$(Pipeline.Workspace)'      # 內含 Jar + Dockerfile
+        tags: |
+          $(Build.BuildNumber)
