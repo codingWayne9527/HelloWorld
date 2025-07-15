@@ -20,6 +20,7 @@ stages:
   displayName: Container Build Image
   jobs:
   - job: BuildJar
+    displayName: Build and Publish JAR
     pool:
       name: ${{ parameters.agentPool }}
     container:
@@ -27,10 +28,14 @@ stages:
       endpoint: ${{ parameters.pullEndpoint }}
     steps:
     - checkout: self
+
     - script: mvn -B clean package
       displayName: Maven Package
+
     - script: |
+        mkdir -p $(Pipeline.Workspace)/drop
         cp target/*.jar $(Pipeline.Workspace)/drop/
-      displayName: Copy jar to host
+      displayName: Copy JAR to Host
+
     - publish: $(Pipeline.Workspace)/drop
       artifact: drop
