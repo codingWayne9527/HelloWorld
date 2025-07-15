@@ -24,8 +24,8 @@ stages:
     - checkout: self
     - script: mvn -B clean package
       displayName: Maven Package
-    - publish: $(System.DefaultWorkingDirectory)/target/*.jar
-      artifact: jar
+    - script: cp target/*.jar $(Pipeline.Workspace)/
+      displayName: copy jar
 
 # --- Stage 2: Build & Push Image --------------------------------------------
 - stage: Image
@@ -35,8 +35,10 @@ stages:
     pool: 
       name: ${{ parameters.agentPool }}
     steps:
-    - download: current        # 把 Jar 取回工作目錄
-      artifact: jar
+    - script: ls -a
+      displayName: list file
+    # - download: current        # 把 Jar 取回工作目錄
+    #   artifact: jar
 
     - task: Docker@2           # 登入 + build + push
       inputs:
