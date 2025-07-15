@@ -1,0 +1,33 @@
+trigger:
+- none
+
+parameters:
+- name: builderImage
+  displayName: Builder Image
+  type: string
+  default: 'harbor.wayne.com/apps/maven-builder-21:202507'
+- name: pullEndpoint
+  displayName: Harbor Service Connection 名稱
+  type: string
+  default: 'wayne harbor'
+- name: agentPool
+  displayName: agent pool
+  type: string
+  default: 'Default'
+
+stages:
+- stage: Build
+  displayName: Container Build Image
+  jobs:
+  - job: BuildJar
+    pool:
+      name: ${{ parameters.agentPool }}
+    container:
+      image: ${{ parameters.builderImage }}
+      endpoint: ${{ parameters.pullEndpoint }}
+    steps:
+    - checkout: self
+    - script: mvn -B clean package
+      displayName: Maven Package
+    - publish: $(System.DefaultWorkingDirectory)/target/*.jar
+      artifact: drop
