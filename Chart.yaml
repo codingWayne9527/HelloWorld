@@ -1,0 +1,7 @@
+apiVersion: v2
+name: HelloWorld
+version: 0.1.0
+dependencies:
+  - name: comm-chart
+    version: "0.1.0"
+    repository: "oci://harbor.wayne.com/apps"

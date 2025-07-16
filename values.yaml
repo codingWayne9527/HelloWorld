@@ -1,0 +1,15 @@
+common-chart:
+  replicaCount: 1
+  service:
+    port: 8080
+  image:
+    repository: myrepo/my-app
+    tag: v2.0.1
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: helloworld.local
+        paths:
+          - path: /
+            pathType: Prefix
