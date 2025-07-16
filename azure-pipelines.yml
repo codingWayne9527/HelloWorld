@@ -55,3 +55,38 @@ stages:
         buildContext: '.'
         tags: |
           $(Build.BuildNumber)
+
+- stage: Deploy
+  displayName:  Deploy with Helm
+  dependsOn: Build_And_Push
+  jobs:
+  - job: DeployHelm
+    displayName: Helm Deploy to Kubernetes
+    pool:
+      name: ${{ parameters.agentPool }}
+    steps:
+    - checkout: self
+
+    # 安裝 kubectl
+    - task: KubectlInstaller@0
+      inputs:
+        kubectlVersion: '1.32'
+
+
+    # 安裝 helm
+    - task: HelmInstaller@1
+      inputs:
+        helmVersionToInstall: '3.18'
+
+    # Helm 部署或升級 chart
+    - task: HelmDeploy@0
+      inputs:
+        connectionType: 'Kubernetes Service Connection'
+        kubernetesServiceConnection: 'localk8s'
+        namespace: 'default'
+        command: 'upgrade'
+        chartType: 'FilePath'
+        chartPath: '.'
+        releaseName: '${{ parameters.repoName }}'
+        overrideValues: 'comm-chart.image.repository= ${{ parameters.pullEndpoint }}/containers/helloworld,comm-chart.image.tag=$(Build.BuildNumber)'
+        valueFile: 'values.yaml'
