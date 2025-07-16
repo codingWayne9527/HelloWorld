@@ -8,7 +8,7 @@ parameters:
 - name: agentPool
   default: 'Default'
 - name: repoName
-  default: 'HelloWorld'
+  default: 'helloworld'
 - name: registry
   default: 'harbor.wayne.com'
 
