@@ -9,6 +9,8 @@ parameters:
   default: 'Default'
 - name: repoName
   default: 'HelloWorld'
+- name: registry
+  default: 'harbor.wayne.com'
 
 stages:
 - stage: Build_And_Push
@@ -88,5 +90,5 @@ stages:
         chartType: 'FilePath'
         chartPath: '.'
         releaseName: '${{ parameters.repoName }}'
-        overrideValues: 'comm-chart.image.repository= ${{ parameters.pullEndpoint }}/containers/helloworld,comm-chart.image.tag=$(Build.BuildNumber)'
+        overrideValues: 'comm-chart.image.repository= ${{ parameters.registry }}/containers/helloworld,comm-chart.image.tag=$(Build.BuildNumber)'
         valueFile: 'values.yaml'
