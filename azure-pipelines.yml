@@ -90,5 +90,5 @@ stages:
         chartType: 'FilePath'
         chartPath: '.'
         releaseName: '${{ parameters.repoName }}'
-        overrideValues: 'comm-chart.image.repository= ${{ parameters.registry }}/containers/helloworld,comm-chart.image.tag=$(Build.BuildNumber)'
+        overrideValues: 'comm-chart.image.repository=${{ parameters.registry }}/containers/${{ parameters.repoName }},comm-chart.image.tag=$(Build.BuildNumber)'
         valueFile: 'values.yaml'
