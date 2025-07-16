@@ -80,9 +80,10 @@ stages:
       inputs:
         helmVersionToInstall: '3.18.4'
         
-
+    - script: helm dependency update .
+      displayName: 'Helm dependency update'
     # Helm 部署或升級 chart
-
+    
     - task: HelmDeploy@0
       inputs:
         connectionType: 'Kubernetes Service Connection'
