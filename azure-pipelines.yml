@@ -79,8 +79,10 @@ stages:
     - task: HelmInstaller@1
       inputs:
         helmVersionToInstall: '3.18.4'
+        
 
     # Helm 部署或升級 chart
+
     - task: HelmDeploy@0
       inputs:
         connectionType: 'Kubernetes Service Connection'
@@ -92,3 +94,4 @@ stages:
         releaseName: '${{ parameters.repoName }}'
         overrideValues: 'comm-chart.image.repository=${{ parameters.registry }}/containers/${{ parameters.repoName }},comm-chart.image.tag=$(Build.BuildNumber)'
         valueFile: 'values.yaml'
+        updatedependency: true
