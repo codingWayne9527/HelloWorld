@@ -70,13 +70,13 @@ stages:
     # 安裝 kubectl
     - task: KubectlInstaller@0
       inputs:
-        kubectlVersion: '1.32'
+        kubectlVersion: '1.32.2'
 
 
     # 安裝 helm
     - task: HelmInstaller@1
       inputs:
-        helmVersionToInstall: '3.18'
+        helmVersionToInstall: '3.18.4'
 
     # Helm 部署或升級 chart
     - task: HelmDeploy@0
