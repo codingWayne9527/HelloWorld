@@ -104,3 +104,4 @@ stages:
         overrideValues: 'comm-chart.image.repository=${{ parameters.registry }}/containers/${{ parameters.repoName }},comm-chart.image.tag=$(Build.BuildNumber)'
         valueFile: '$(System.DefaultWorkingDirectory)/${{ parameters.chartValues  }}'
         updatedependency: true
+        resetValues: true
