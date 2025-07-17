@@ -102,6 +102,6 @@ stages:
         chartPath: '.'
         releaseName: '${{ parameters.repoName }}'
         overrideValues: 'comm-chart.image.repository=${{ parameters.registry }}/containers/${{ parameters.repoName }},comm-chart.image.tag=$(Build.BuildNumber)'
-        arguments: '-f ${{ parameters.chartValues  }}'
+        arguments: '-f ${pwd}/${{ parameters.chartValues  }}'
         updatedependency: true
 
