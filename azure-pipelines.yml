@@ -86,9 +86,6 @@ stages:
       displayName: 'Helm dependency update'
     # Helm 部署或升級 chart
 
-    - script: ls
-      displayName: ''
-    
     - task: HelmDeploy@0
       inputs:
         connectionType: 'Kubernetes Service Connection'
@@ -99,5 +96,6 @@ stages:
         chartPath: '.'
         releaseName: '${{ parameters.repoName }}'
         overrideValues: 'comm-chart.image.repository=${{ parameters.registry }}/containers/${{ parameters.repoName }},comm-chart.image.tag=$(Build.BuildNumber)'
-        valueFile: '${{ parameters.chartValues  }}'
+        arguments: '-f ${{ parameters.chartValues  }}'
         updatedependency: true
+
