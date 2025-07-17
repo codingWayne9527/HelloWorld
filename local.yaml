@@ -1,4 +1,4 @@
-common-chart:
+comm-chart:
   replicaCount: 1
   service:
     port: 8080
