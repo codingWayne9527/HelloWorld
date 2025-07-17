@@ -85,6 +85,9 @@ stages:
     - script: helm dependency update .
       displayName: 'Helm dependency update'
     # Helm 部署或升級 chart
+
+    - script: ls
+      displayName: ''
     
     - task: HelmDeploy@0
       inputs:
