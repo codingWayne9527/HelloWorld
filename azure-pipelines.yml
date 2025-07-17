@@ -13,6 +13,8 @@ parameters:
   default: 'harbor.wayne.com'
 - name: chartValues
   default: 'local.yaml'
+- name: namespace
+  default: 'default'
 
 stages:
 - stage: Build_And_Push
@@ -81,27 +83,30 @@ stages:
     - task: HelmInstaller@1
       inputs:
         helmVersionToInstall: '3.18.4'
-        
-    - script: helm dependency update .
-      displayName: 'Helm dependency update'
-    # Helm 部署或升級 chart
 
-    - script: ls
-      displayName: 'ls'
-    
-    - script: pwd
-      displayName: 'pwd'
-
-    - task: HelmDeploy@0
+    - task: Kubernetes@1
+      displayName: 設置kubeconfig
       inputs:
         connectionType: 'Kubernetes Service Connection'
-        kubernetesServiceConnection: 'localk8s'
-        namespace: 'default'
-        command: 'upgrade'
-        chartType: 'FilePath'
-        chartPath: '.'
-        releaseName: '${{ parameters.repoName }}'
-        overrideValues: 'comm-chart.image.repository=${{ parameters.registry }}/containers/${{ parameters.repoName }},comm-chart.image.tag=$(Build.BuildNumber)'
-        valueFile: '$(System.DefaultWorkingDirectory)/${{ parameters.chartValues  }}'
-        updatedependency: true
-        resetValues: true
+        kubernetesServiceEndpoint: 'localk8s'
+        command: 'login'
+        versionSpec: '1.32.2'
+
+    - script: |
+        helm dependency update .
+        helm upgrade ${{ parameters.repoName }} --install . \
+          --dry-run --debug \
+          -n ${{ parameters.namespace }} \
+          -f $(System.DefaultWorkingDirectory)/${{ parameters.chartValues }} \
+          --set comm-chart.image.repository=${{ parameters.registry }}/containers/${{ parameters.repoName }} \
+          --set comm-chart.image.tag=$(Build.BuildNumber) 
+      displayName: '[dry-run]Helm Upgrade with custom value override'
+
+    - script: |
+        helm upgrade ${{ parameters.repoName }} --install . \
+          -n ${{ parameters.namespace }} \
+          -f $(System.DefaultWorkingDirectory)/${{ parameters.chartValues }} \
+          --set comm-chart.image.repository=${{ parameters.registry }}/containers/${{ parameters.repoName }} \
+          --set comm-chart.image.tag=$(Build.BuildNumber) 
+      displayName: 'Helm Upgrade with custom value override'
+
