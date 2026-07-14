@@ -17,7 +17,7 @@ resources:
   - repository: pipelines
     type: git
     name: devops-templates/Pipeline-templates
-    ref: refs/tags/v2.0.1
+    ref: refs/tags/v2.0.2
   - repository: deploymentConfig
     type: git
     name: devops-templates/deployment-config
