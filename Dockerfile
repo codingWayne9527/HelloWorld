@@ -1,6 +1,7 @@
-# runtime-only image
-FROM eclipse-temurin:21-jre
+FROM harbor.wayne.com/apps/java-base:21-202607
+
 WORKDIR /app
-COPY *.jar app.jar         
+COPY --chown=app:app target/app.jar app.jar
+
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
