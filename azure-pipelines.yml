@@ -1,112 +1,40 @@
-trigger: none
+name: $(Date:yyyyMMdd).$(Rev:r)
 
-parameters:
-- name: builderImage
-  default: 'harbor.wayne.com/apps/maven-builder-21:202507'
-- name: pullEndpoint
-  default: 'wayne harbor'
-- name: agentPool
-  default: 'Default'
-- name: repoName
-  default: 'helloworld'
-- name: registry
-  default: 'harbor.wayne.com'
-- name: chartValues
-  default: 'local.yaml'
-- name: namespace
-  default: 'default'
+trigger:
+  batch: true
+  branches:
+    include:
+    - dev
+    - main
 
-stages:
-- stage: Build_And_Push
-  displayName: Build and Push to Harbor
-  jobs:
-  # Step 1: 在 container 中 Build Jar
-  - job: BuildJar
-    displayName: Build JAR inside Container
-    pool:
-      name: ${{ parameters.agentPool }}
-    container:
-      image: ${{ parameters.builderImage }}
-      endpoint: ${{ parameters.pullEndpoint }}
-    steps:
-    - checkout: self
-    - script: mvn -B clean package
-      displayName: Maven Package
-    - script: |
-        mkdir -p $(Pipeline.Workspace)/drop
-        cp target/*.jar $(Pipeline.Workspace)/drop/
-      displayName: Copy JAR to Pipeline Workspace
-    - publish: $(Pipeline.Workspace)/drop
-      artifact: drop
+pr:
+  branches:
+    include:
+    - main
 
-  # Step 2: 回到 Agent 上 Build Image + Push
-  - job: BuildAndPushImage
-    displayName: Docker Build and Push on Agent
-    dependsOn: BuildJar
-    pool:
-      name: ${{ parameters.agentPool }}
-    steps:
-    - download: current
-      artifact: drop
-    - script: cp $(Pipeline.Workspace)/drop/*.jar .
-      displayName: Move JAR to Working Dir
+resources:
+  repositories:
+  - repository: pipelines
+    type: git
+    name: devops-templates/Pipeline-templates
+    ref: refs/tags/v2.0.3
+  - repository: deploymentConfig
+    type: git
+    name: devops-templates/deployment-config
+    ref: refs/heads/main
 
-    - task: Docker@2
-      displayName: Docker Build and Push
-      inputs:
-        containerRegistry: ${{ parameters.pullEndpoint }}
-        repository: containers/${{ parameters.repoName }}
-        command: buildAndPush
-        Dockerfile: '**/Dockerfile'
-        buildContext: '.'
-        tags: |
-          $(Build.BuildNumber)
-
-- stage: Deploy
-  displayName:  Deploy with Helm
-  dependsOn: Build_And_Push
-  jobs:
-  - job: DeployHelm
-    displayName: Helm Deploy to Kubernetes
-    pool:
-      name: ${{ parameters.agentPool }}
-    steps:
-    - checkout: self
-
-    # 安裝 kubectl
-    - task: KubectlInstaller@0
-      inputs:
-        kubectlVersion: '1.32.2'
-
-
-    # 安裝 helm
-    - task: HelmInstaller@1
-      inputs:
-        helmVersionToInstall: '3.18.4'
-
-    - task: Kubernetes@1
-      displayName: 設置kubeconfig
-      inputs:
-        connectionType: 'Kubernetes Service Connection'
-        kubernetesServiceEndpoint: 'localk8s'
-        command: 'login'
-        versionSpec: '1.32.2'
-
-    - script: |
-        helm dependency update .
-        helm upgrade ${{ parameters.repoName }} --install . \
-          --dry-run --debug \
-          -n ${{ parameters.namespace }} \
-          -f $(System.DefaultWorkingDirectory)/${{ parameters.chartValues }} \
-          --set comm-chart.image.repository=${{ parameters.registry }}/containers/${{ parameters.repoName }} \
-          --set comm-chart.image.tag=$(Build.BuildNumber) 
-      displayName: '[dry-run]Helm Upgrade with custom value override'
-
-    - script: |
-        helm upgrade ${{ parameters.repoName }} --install . \
-          -n ${{ parameters.namespace }} \
-          -f $(System.DefaultWorkingDirectory)/${{ parameters.chartValues }} \
-          --set comm-chart.image.repository=${{ parameters.registry }}/containers/${{ parameters.repoName }} \
-          --set comm-chart.image.tag=$(Build.BuildNumber) 
-      displayName: 'Helm Upgrade with custom value override'
-
+extends:
+  template: templates/stages/java-maven-gitops.yml@pipelines
+  parameters:
+    agentPool: Default
+    serviceName: helloworld
+    builderImage: harbor.wayne.com/apps/maven-builder:21-202607
+    containerRegistry: wayne harbor
+    registryHost: harbor.wayne.com
+    imageRepository: containers/helloworld
+    dockerfilePath: Dockerfile
+    jarPath: target/HelloWorld.jar
+    jarDestination: target/app.jar
+    deploymentConfigDevImagePath: environments/dev/backend/helloworld/90-image.yaml
+    deploymentConfigProdImagePath: environments/prod/backend/helloworld/90-image.yaml
+    deploymentConfigImageValuesPath: image

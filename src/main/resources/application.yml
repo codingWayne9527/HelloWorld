@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://postgres:5432/quiz
-    username: postgres
-    password: postgres
+    url:
+    username:
+    password:
   jpa:
     hibernate:
       ddl-auto: update
@@ -17,7 +17,11 @@ server:
 management:
   endpoints:
     web:
+      base-path: /actuator
       exposure:
         include: health,prometheus,metrics
+  endpoint:
     health:
       show-details: always
+      probes:
+        enabled: true
