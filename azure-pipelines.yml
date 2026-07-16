@@ -33,7 +33,7 @@ extends:
     registryHost: harbor.wayne.com
     imageRepository: containers/helloworld
     dockerfilePath: Dockerfile
-    jarPath: target/java-0.0.1-SNAPSHOT.jar
+    jarPath: target/HelloWorld.jar
     jarDestination: target/app.jar
     deploymentConfigDevImagePath: environments/dev/backend/helloworld/90-image.yaml
     deploymentConfigProdImagePath: environments/prod/backend/helloworld/90-image.yaml
